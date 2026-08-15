@@ -1,0 +1,15 @@
+# Ambiente virtual do Python
+.venv/
+
+# Chave secreta
+.env
+
+# Arquivos temporários do Python
+__pycache__/
+*.pyc
+
+# Banco vetorial gerado localmente
+vector_store/
+
+# Configurações locais do Streamlit
+.streamlit/

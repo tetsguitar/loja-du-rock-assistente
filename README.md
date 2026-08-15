@@ -98,7 +98,7 @@ O projeto foi desenvolvido e testado localmente com Python 3.14.7.
 ### 1. Clone o repositório
 
 ```bash
-git clone URL_DO_REPOSITORIO
+git clone https://github.com/tetsguitar/loja-du-rock-assistente.git
 cd loja-du-rock-assistente
 ```
 

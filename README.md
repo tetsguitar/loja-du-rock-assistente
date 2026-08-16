@@ -371,6 +371,10 @@ sudo systemctl start loja-du-rock
 - Monitoramento da aplicação;
 - Restrição do acesso SSH a endereços autorizados.
 
+## Badge de conclusão
+
+![Badge do Challenge Final](docs/badge-rag-agente-ia.png)
+
 ## Autoria
 
 Projeto desenvolvido por Maria Esther para o Challenge ONE — Oracle Next Education e Alura.

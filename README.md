@@ -2,7 +2,15 @@
 
 Agente de inteligência artificial que responde perguntas em linguagem natural com base nos documentos internos de uma loja online fictícia.
 
-O projeto foi desenvolvido para o Challenge Final da formação, contemplando o processamento de documentos, a construção de um agente de IA e a preparação para implantação na Oracle Cloud Infrastructure (OCI).
+O projeto foi desenvolvido para o Challenge Final da formação ONE — Oracle Next Education, contemplando o processamento de documentos, a construção de um agente de IA com arquitetura RAG e sua implantação pública na Oracle Cloud Infrastructure (OCI).
+
+## Aplicação publicada
+
+Acesse a aplicação implantada na Oracle Cloud:
+
+[🤘 Abrir o Assistente Loja Du Rock](http://164.152.34.118:8501)
+
+> A aplicação utiliza uma instância gratuita da OCI. Caso o endereço esteja temporariamente indisponível, consulte as instruções de execução local deste README.
 
 ## Sobre o projeto
 
@@ -27,7 +35,9 @@ O assistente permite que clientes e pessoas colaboradoras façam perguntas sem p
 - Respostas em linguagem natural;
 - Indicação das páginas recuperadas;
 - Tratamento de perguntas que não estão na base;
-- Interface web simples com Streamlit.
+- Prevenção de respostas inventadas;
+- Interface web com Streamlit;
+- Execução pública na Oracle Cloud Infrastructure.
 
 ## Arquitetura
 
@@ -46,12 +56,16 @@ Armazenamento e busca vetorial com FAISS
       ↓
 Recuperação dos trechos relacionados à pergunta
       ↓
-Envio do contexto para o Gemini
+Envio do contexto recuperado para o Gemini
       ↓
 Resposta em linguagem natural
+      ↓
+Interface web com Streamlit
+      ↓
+Publicação em uma instância OCI Compute
 ```
 
-O modelo recebe apenas os trechos recuperados do documento. As instruções do agente determinam que ele não deve inventar informações quando a resposta não estiver na base de conhecimento.
+O modelo recebe os trechos recuperados do documento junto com a pergunta. As instruções do agente determinam que ele deve responder somente com base no contexto fornecido e informar quando a resposta não estiver presente na base de conhecimento.
 
 ## Tecnologias utilizadas
 
@@ -61,9 +75,14 @@ O modelo recebe apenas os trechos recuperados do documento. As instruções do a
 - PyPDF;
 - FAISS;
 - Google Gemini;
+- Gemini Embeddings;
 - Python Dotenv;
 - Git e GitHub;
-- Oracle Cloud Infrastructure — implantação prevista.
+- Oracle Cloud Infrastructure;
+- OCI Compute;
+- Ubuntu Linux;
+- systemd;
+- iptables.
 
 ## Estrutura do projeto
 
@@ -72,6 +91,7 @@ loja-du-rock-assistente/
 ├── data/
 │   └── base_conhecimento_loja_du_rock.pdf
 ├── docs/
+│   ├── demonstracao-oci.png
 │   ├── teste-informacao-ausente.png
 │   └── teste-resposta-encontrada.png
 ├── tests/
@@ -86,12 +106,17 @@ loja-du-rock-assistente/
 
 ## Pré-requisitos
 
-- Python instalado;
+Para executar o projeto localmente:
+
+- Python 3.11 ou superior;
 - Conta Google;
 - Chave da API Gemini;
-- Git, caso deseje clonar e versionar o projeto.
+- Git, caso deseje clonar o repositório.
 
-O projeto foi desenvolvido e testado localmente com Python 3.14.7.
+O projeto foi testado:
+
+- Localmente com Python 3.14.7;
+- Na OCI com Python 3.11.16.
 
 ## Como executar localmente
 
@@ -101,8 +126,6 @@ O projeto foi desenvolvido e testado localmente com Python 3.14.7.
 git clone https://github.com/tetsguitar/loja-du-rock-assistente.git
 cd loja-du-rock-assistente
 ```
-
-Substitua `URL_DO_REPOSITORIO` pelo endereço do projeto no GitHub.
 
 ### 2. Crie o ambiente virtual
 
@@ -123,18 +146,13 @@ source .venv/bin/activate
 ### 3. Instale as dependências
 
 ```bash
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
 ### 4. Configure a chave do Gemini
 
-Copie o arquivo de exemplo:
-
-```text
-.env.example
-```
-
-Crie um arquivo chamado `.env` e adicione:
+Use o arquivo `.env.example` como referência e crie um arquivo chamado `.env` na raiz do projeto:
 
 ```env
 GOOGLE_API_KEY=sua_chave_aqui
@@ -167,17 +185,30 @@ http://localhost:8501
 
 ## Exemplos de respostas
 
-### Pergunta
+### Pergunta sobre parcelamento
 
 ```text
 O parcelamento no cartão de crédito é sem juros?
 ```
 
-### Resposta
+Resposta:
 
 ```text
 Sim, as compras com cartão de crédito podem ser parceladas em até
 6 vezes sem juros, com uma parcela mínima de R$ 30.
+```
+
+### Pergunta sobre produto personalizado
+
+```text
+Posso trocar um produto personalizado?
+```
+
+Resposta:
+
+```text
+Produtos personalizados não são elegíveis para troca por preferência,
+exceto em caso de defeito ou divergência.
 ```
 
 ### Pergunta fora da base
@@ -186,13 +217,17 @@ Sim, as compras com cartão de crédito podem ser parceladas em até
 Quais bandas tocarão no próximo Rock in Rio?
 ```
 
-### Resposta
+Resposta:
 
 ```text
 Não encontrei essa informação na base de conhecimento da Loja Du Rock.
 ```
 
 ## Demonstração
+
+### Aplicação executando na OCI
+
+![Aplicação funcionando na OCI](docs/demonstracao-oci.png)
 
 ### Resposta encontrada na base
 
@@ -218,39 +253,108 @@ Eles verificam:
 - Tratamento de informações ausentes;
 - Prevenção de respostas inventadas.
 
-## Segurança
+Também foram realizados testes na aplicação implantada na OCI para validar:
 
-- A chave da API é armazenada no arquivo `.env`;
-- O `.env` não é enviado ao GitHub;
-- A pasta `.venv` também é ignorada;
-- O repositório contém somente o `.env.example`;
-- A base de conhecimento utiliza dados fictícios;
-- Nenhuma informação real de clientes é processada.
+- Acesso pelo endereço público;
+- Carregamento da interface;
+- Processamento do documento;
+- Comunicação com a API Gemini;
+- Geração de respostas;
+- Recuperação das páginas utilizadas;
+- Execução independente do terminal SSH.
 
 ## Implantação na OCI
 
-A implantação pública na Oracle Cloud Infrastructure será realizada após a validação local.
+A aplicação foi implantada no serviço OCI Compute, na região Brazil East — São Paulo.
 
-Esta seção será atualizada com:
+### Configuração utilizada
 
-- Serviço utilizado na OCI;
-- Configuração da instância;
-- Instruções de implantação;
-- Variáveis de ambiente;
-- Porta de acesso da aplicação;
-- Link público;
-- Captura de tela da aplicação em execução na nuvem.
+- Serviço: OCI Compute;
+- Sistema operacional: Ubuntu Linux;
+- Shape: `VM.Standard.E2.1.Micro`;
+- Categoria: Always Free-eligible;
+- Memória da instância: 1 GB;
+- Memória swap configurada: 2 GB;
+- Disco de inicialização: aproximadamente 46 GB;
+- Python: 3.11.16;
+- Porta SSH: `22`;
+- Porta da aplicação: `8501`;
+- Servidor da aplicação: Streamlit;
+- Gerenciamento do processo: systemd.
 
-**Status atual:** aplicação validada localmente; implantação na OCI pendente.
+### Rede
+
+A infraestrutura de rede utiliza:
+
+- Virtual Cloud Network: `loja-du-rock-vcn`;
+- Subnet pública: `loja-du-rock-subnet`;
+- Internet Gateway;
+- Tabela de rotas com destino `0.0.0.0/0`;
+- IP público atribuído à instância;
+- Regra de entrada TCP para a porta `8501`;
+- Regra de entrada TCP para a porta `22`.
+
+### Processo de implantação
+
+O processo de implantação foi realizado com as seguintes etapas:
+
+1. Criação da instância OCI Compute;
+2. Configuração da rede virtual e da subnet pública;
+3. Criação do Internet Gateway;
+4. Configuração da tabela de rotas;
+5. Liberação das portas necessárias;
+6. Conexão à instância por SSH;
+7. Configuração de memória swap;
+8. Instalação do Git e das dependências do sistema;
+9. Clone do repositório do GitHub;
+10. Instalação do Python 3.11 com `uv`;
+11. Criação do ambiente virtual;
+12. Instalação das dependências do projeto;
+13. Configuração segura da variável `GOOGLE_API_KEY`;
+14. Execução e validação da aplicação;
+15. Criação de um serviço systemd;
+16. Configuração da aplicação para inicialização automática.
+
+### Execução como serviço
+
+Na OCI, a aplicação é executada por um serviço systemd chamado:
+
+```text
+loja-du-rock
+```
+
+Comandos úteis para administração:
+
+```bash
+sudo systemctl status loja-du-rock
+sudo systemctl restart loja-du-rock
+sudo systemctl stop loja-du-rock
+sudo systemctl start loja-du-rock
+```
+
+## Segurança
+
+- A chave da API é armazenada no arquivo `.env`;
+- O arquivo `.env` não é enviado ao GitHub;
+- O `.env` possui permissões restritas na instância;
+- As pastas de ambientes virtuais são ignoradas pelo Git;
+- O repositório contém somente o `.env.example`;
+- A base de conhecimento utiliza dados fictícios;
+- Nenhuma informação real de clientes é processada;
+- A chave privada SSH não é armazenada no repositório;
+- A aplicação responde somente com base no documento fornecido.
 
 ## Limitações
 
-- O agente responde somente com base no documento fornecido;
+- O agente responde somente com base no documento disponibilizado;
 - O funcionamento depende da disponibilidade da API Gemini;
-- O nível gratuito possui limites de utilização;
-- Os testes atuais são manuais;
+- O nível gratuito do Gemini possui limites de utilização;
+- A instância gratuita da OCI possui recursos reduzidos;
+- A primeira consulta pode levar mais tempo para processar;
+- Os testes atuais são predominantemente manuais;
 - A aplicação ainda não possui autenticação;
-- A implantação pública ainda será concluída.
+- O endereço utiliza HTTP e acesso direto por IP;
+- A instância gratuita pode ser interrompida ou recuperada pela OCI em situações previstas nos termos do serviço.
 
 ## Melhorias futuras
 
@@ -259,10 +363,14 @@ Esta seção será atualizada com:
 - Histórico de conversa;
 - Testes automatizados;
 - Autenticação de usuários;
+- Configuração de domínio próprio;
+- Certificado HTTPS;
 - Painel administrativo;
 - Atualização automática da base vetorial;
-- Monitoramento da aplicação na nuvem.
+- Persistência do índice vetorial;
+- Monitoramento da aplicação;
+- Restrição do acesso SSH a endereços autorizados.
 
 ## Autoria
 
-Projeto desenvolvido por Maria Esther para o Challenge ONE - Alura.
+Projeto desenvolvido por Maria Esther para o Challenge ONE — Oracle Next Education e Alura.
